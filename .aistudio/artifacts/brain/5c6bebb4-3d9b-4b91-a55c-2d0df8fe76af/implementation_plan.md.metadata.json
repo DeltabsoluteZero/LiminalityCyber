@@ -1,0 +1,6 @@
+{
+  "summary":  "Implementation plan for LiminalityCyber (LC), a dark cybersecurity command center Android app for checking vulnerabilities, patch status, codenames, things to avoid, and local watchlist tracking powered by live CVE/OSV/CISA KEV feeds and Firebase AI Logic.",
+  "updatedAt":  "2026-12-15T16:05:11.109708456Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

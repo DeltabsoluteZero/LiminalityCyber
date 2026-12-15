@@ -1,0 +1,49 @@
+<resources>
+    <string name="app_name">LiminalityCyber</string>
+    <string name="brand_monogram">LC</string>
+    <string name="brand_subtitle">VULNERABILITY CHECK</string>
+
+    <string name="nav_check">Check</string>
+    <string name="nav_watchlist">Watchlist</string>
+
+    <string name="check_title">Vulnerability Check</string>
+    <string name="check_hero_title">One-Tap Kernel &amp; CVE Scan</string>
+    <string name="check_hero_subtitle">Scans your device Linux kernel and security patch first, then checks live vulnerabilities or your target query.</string>
+    <string name="check_button_label">Check Vulnerabilities</string>
+    <string name="check_query_hint">CVE ID, codename (Log4Shell), or product (optional)</string>
+    <string name="check_package_toggle">Check Package &amp; Version</string>
+    <string name="lookup_package_hint">Package name (e.g. log4j-core, lodash)</string>
+    <string name="lookup_version_hint">Installed version (optional, e.g. 2.14.1)</string>
+    <string name="lookup_ecosystem_label">Ecosystem</string>
+
+    <string name="dossier_title">Vulnerability Dossier</string>
+    <string name="dossier_back">Back</string>
+    <string name="dossier_bookmark_add">Save to Watchlist</string>
+    <string name="dossier_bookmark_remove">Remove from Watchlist</string>
+    <string name="dossier_codename_label">CODENAME</string>
+    <string name="dossier_patch_status_label">PATCH STATUS</string>
+    <string name="dossier_fixed_versions_label">FIXED VERSIONS</string>
+    <string name="dossier_root_access_label">ROOT PRIVILEGE RISK</string>
+    <string name="dossier_things_to_avoid_title">Things to Avoid</string>
+    <string name="dossier_remediation_title">Remediation Steps</string>
+    <string name="dossier_version_check_title">Verify Your Version</string>
+    <string name="dossier_version_check_hint">Enter version (e.g. 2.15.0)</string>
+    <string name="dossier_version_check_button">Verify</string>
+    <string name="dossier_telemetry_title">Technical Details</string>
+    <string name="dossier_references_title">Advisories &amp; Patch Links</string>
+    <string name="dossier_analyst_title">Ask LC Analyst</string>
+    <string name="dossier_analyst_hint">Ask about exposure, patch, or workarounds…</string>
+    <string name="dossier_analyst_send">Ask</string>
+    <string name="dossier_ai_synthesizing">Analyzing codename, patch status, root access risk, and things to avoid…</string>
+
+    <string name="watchlist_title">Watchlist</string>
+    <string name="watchlist_subtitle">Saved locally on device</string>
+    <string name="watchlist_refresh_all">Re-check All</string>
+    <string name="watchlist_empty_title">No Saved Vulnerabilities</string>
+    <string name="watchlist_empty_desc">Save any vulnerability from a check result to monitor its patch status and avoidance rules offline.</string>
+    <string name="watchlist_notes_label">Mitigation Note</string>
+    <string name="watchlist_save_note">Save</string>
+
+    <string name="action_retry">Retry</string>
+    <string name="action_share">Share</string>
+</resources>
