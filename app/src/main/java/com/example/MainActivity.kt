@@ -6,11 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.example.firebase.configureAppCheck
 import com.example.ui.navigation.LiminalityApp
 import com.example.ui.theme.LiminalityCyberTheme
-import com.google.firebase.FirebaseApp
-import com.google.firebase.appcheck.FirebaseAppCheck
-import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 
 class MainActivity : ComponentActivity() {
 
@@ -23,21 +21,13 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
 
-        configureAppCheck()
+        configureAppCheck(this, intent)
         appContainer = AppContainer(applicationContext)
 
         setContent {
-            LiminalityCyberTheme(darkTheme = true) {
+            LiminalityCyberTheme {
                 LiminalityApp(container = appContainer)
             }
         }
-    }
-
-    private fun configureAppCheck() {
-        FirebaseApp.initializeApp(this)
-        val appCheck = FirebaseAppCheck.getInstance()
-        appCheck.installAppCheckProviderFactory(
-            PlayIntegrityAppCheckProviderFactory.getInstance()
-        )
     }
 }
