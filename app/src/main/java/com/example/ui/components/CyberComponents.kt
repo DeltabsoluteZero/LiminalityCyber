@@ -8,29 +8,24 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AdminPanelSettings
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.HelpOutline
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,22 +35,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.domain.model.PatchStatus
 import com.example.domain.model.RootAccessRisk
 import com.example.domain.model.SeverityLevel
 import com.example.domain.model.VulnerabilitySummary
-import com.example.domain.system.KernelScanReport
 import com.example.ui.theme.BorderStrong
 import com.example.ui.theme.BorderSubtle
+import com.example.ui.theme.DimSurface
+import com.example.ui.theme.MutedGray
 import com.example.ui.theme.NeutralGray
 import com.example.ui.theme.OffWhite
 import com.example.ui.theme.PureBlack
@@ -63,67 +55,70 @@ import com.example.ui.theme.PureWhite
 import com.example.ui.theme.SurfaceCard
 import com.example.ui.theme.SurfaceDark
 import com.example.ui.theme.SurfaceElevated
-import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
 fun AnimatedRadarGlyph(
     modifier: Modifier = Modifier,
-    accentColor: Color = PureWhite
+    size: Dp = 36.dp,
+    active: Boolean = true
 ) {
     val transition = rememberInfiniteTransition(label = "radar_sweep")
-    val angle by transition.animateFloat(
+    val sweepAngle by transition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 2800, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "radar_angle"
+        label = "sweep_angle"
     )
 
-    Canvas(modifier = modifier) {
-        val radius = size.minDimension / 2f
-        val center = Offset(size.width / 2f, size.height / 2f)
+    Canvas(modifier = modifier.size(size)) {
+        val radius = this.size.minDimension / 2f
+        val center = Offset(this.size.width / 2f, this.size.height / 2f)
 
         drawCircle(
-            color = accentColor.copy(alpha = 0.25f),
+            color = BorderStrong,
             radius = radius,
             center = center,
-            style = Stroke(width = 1.5f)
+            style = Stroke(width = 1.dp.toPx())
         )
         drawCircle(
-            color = accentColor.copy(alpha = 0.14f),
-            radius = radius * 0.55f,
+            color = BorderSubtle,
+            radius = radius * 0.6f,
             center = center,
-            style = Stroke(width = 1.2f)
-        )
-
-        val rad = (angle - 90f) * (PI / 180.0)
-        val endOffset = Offset(
-            x = center.x + (radius * cos(rad)).toFloat(),
-            y = center.y + (radius * sin(rad)).toFloat()
-        )
-        drawLine(
-            color = accentColor,
-            start = center,
-            end = endOffset,
-            strokeWidth = 2.2f,
-            cap = StrokeCap.Round
+            style = Stroke(width = 1.dp.toPx())
         )
         drawCircle(
-            color = accentColor,
-            radius = 3f,
+            color = PureWhite,
+            radius = 2.dp.toPx(),
             center = center
         )
+
+        if (active) {
+            val rad = Math.toRadians(sweepAngle.toDouble())
+            val end = Offset(
+                x = center.x + (radius * cos(rad)).toFloat(),
+                y = center.y + (radius * sin(rad)).toFloat()
+            )
+            drawLine(
+                color = PureWhite,
+                start = center,
+                end = end,
+                strokeWidth = 1.5.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        }
     }
 }
 
 @Composable
 fun CommandBrandHeader(
-    title: String,
-    subtitle: String,
+    title: String = "LIMINALITY // CYBER",
+    subtitle: String = "KERNEL & CVE INTELLIGENCE",
+    scanning: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -131,216 +126,43 @@ fun CommandBrandHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Surface(
-                modifier = Modifier.size(42.dp),
-                shape = RoundedCornerShape(10.dp),
-                color = PureWhite,
-                border = BorderStroke(1.dp, BorderSubtle)
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_brand_logo),
-                    contentDescription = "$title logo",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                )
-            }
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = PureWhite
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = NeutralGray
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun KernelScanCard(
-    report: KernelScanReport,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("kernel_scan_card"),
-        color = SurfaceCard,
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, BorderStrong)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Memory,
-                        contentDescription = null,
-                        tint = PureWhite,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = "KERNEL SCAN COMPLETE",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = PureWhite
-                    )
-                }
-                Surface(
-                    color = PureWhite,
-                    shape = RoundedCornerShape(6.dp)
-                ) {
-                    Text(
-                        text = report.architecture.uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = PureBlack,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    color = SurfaceDark,
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, BorderSubtle)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        Text(
-                            text = "LINUX KERNEL",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = NeutralGray
-                        )
-                        Text(
-                            text = report.baseKernelVersion,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = PureWhite,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    color = SurfaceDark,
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, BorderSubtle)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        Text(
-                            text = "SECURITY PATCH",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = NeutralGray
-                        )
-                        Text(
-                            text = report.securityPatchLevel,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = PureWhite,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "${report.deviceSummary} · ${report.androidVersion} · ${report.buildTags}",
-                style = MaterialTheme.typography.labelSmall,
-                color = NeutralGray,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = PureWhite
             )
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Release: ${report.kernelRelease}",
+                text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = NeutralGray,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = NeutralGray
             )
         }
-    }
-}
-
-@Composable
-fun PatchStatusColors(status: PatchStatus): Triple<Color, Color, Color> {
-    return when (status) {
-        PatchStatus.PATCHED -> Triple(PureBlack, PureWhite, PureWhite)
-        PatchStatus.PARTIAL_OR_WORKAROUND -> Triple(PureWhite, SurfaceElevated, BorderStrong)
-        PatchStatus.UNPATCHED_ZERO_DAY,
-        PatchStatus.END_OF_LIFE -> Triple(PureWhite, PureBlack, PureWhite)
-        PatchStatus.UNKNOWN -> Triple(NeutralGray, SurfaceCard, BorderSubtle)
+        AnimatedRadarGlyph(active = scanning)
     }
 }
 
 @Composable
 fun PatchStatusBadge(
     status: PatchStatus,
-    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val (fg, bg, border) = PatchStatusColors(status)
-    val icon = when (status) {
-        PatchStatus.PATCHED -> Icons.Filled.CheckCircle
-        PatchStatus.PARTIAL_OR_WORKAROUND -> Icons.Filled.WarningAmber
-        PatchStatus.UNPATCHED_ZERO_DAY,
-        PatchStatus.END_OF_LIFE -> Icons.Filled.ErrorOutline
-        PatchStatus.UNKNOWN -> Icons.Filled.HelpOutline
+    val (label, containerColor, contentColor, borderColor) = when (status) {
+        PatchStatus.PATCHED -> Quadruple("PATCHED", SurfaceElevated, OffWhite, BorderSubtle)
+        PatchStatus.PARTIAL_OR_WORKAROUND -> Quadruple("WORKAROUND", SurfaceCard, NeutralGray, BorderStrong)
+        PatchStatus.UNPATCHED_ZERO_DAY -> Quadruple("ZERO-DAY", PureWhite, PureBlack, PureWhite)
+        PatchStatus.END_OF_LIFE -> Quadruple("EOL // UNPATCHED", DimSurface, OffWhite, BorderStrong)
+        PatchStatus.UNKNOWN -> Quadruple("UNVERIFIED", SurfaceDark, MutedGray, BorderSubtle)
     }
 
-    Surface(
-        modifier = modifier,
-        color = bg,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, border)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = fg,
-                modifier = Modifier.size(14.dp)
-            )
-            Text(
-                text = if (compact) status.shortLabel else status.label,
-                style = MaterialTheme.typography.labelSmall,
-                color = fg,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
+    MonochromePillBadge(
+        label = label,
+        containerColor = containerColor,
+        contentColor = contentColor,
+        borderColor = borderColor,
+        modifier = modifier
+    )
 }
 
 @Composable
@@ -348,68 +170,171 @@ fun RootAccessBadge(
     risk: RootAccessRisk,
     modifier: Modifier = Modifier
 ) {
-    val isConfirmed = risk == RootAccessRisk.CONFIRMED
-    val fg = if (isConfirmed) PureBlack else PureWhite
-    val bg = if (isConfirmed) PureWhite else SurfaceElevated
-    val border = if (isConfirmed) PureWhite else BorderStrong
-
-    Surface(
-        modifier = modifier,
-        color = bg,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, border)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.AdminPanelSettings,
-                contentDescription = null,
-                tint = fg,
-                modifier = Modifier.size(13.dp)
-            )
-            Text(
-                text = risk.badgeLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = fg,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+    val (label, containerColor, contentColor, borderColor) = when (risk) {
+        RootAccessRisk.CONFIRMED -> Quadruple("ROOT: CONFIRMED", PureWhite, PureBlack, PureWhite)
+        RootAccessRisk.LIKELY -> Quadruple("ROOT: LIKELY", SurfaceElevated, OffWhite, BorderStrong)
+        RootAccessRisk.NONE -> Quadruple("ROOT: NONE", SurfaceDark, MutedGray, BorderSubtle)
     }
+
+    MonochromePillBadge(
+        label = label,
+        containerColor = containerColor,
+        contentColor = contentColor,
+        borderColor = borderColor,
+        modifier = modifier
+    )
 }
 
 @Composable
 fun SeverityBadge(
     severity: SeverityLevel,
-    cvssScore: Double?,
+    cvssScore: Double? = null,
     modifier: Modifier = Modifier
 ) {
-    val (fg, bg, border) = when (severity) {
-        SeverityLevel.CRITICAL -> Triple(PureBlack, PureWhite, PureWhite)
-        SeverityLevel.HIGH -> Triple(PureWhite, SurfaceElevated, BorderStrong)
-        SeverityLevel.MEDIUM -> Triple(OffWhite, SurfaceCard, BorderSubtle)
-        SeverityLevel.LOW -> Triple(NeutralGray, SurfaceCard, BorderSubtle)
-        SeverityLevel.UNKNOWN -> Triple(NeutralGray, SurfaceCard, BorderSubtle)
+    val scoreSuffix = cvssScore?.let { " ${String.format("%.1f", it)}" }.orEmpty()
+    val (label, containerColor, contentColor, borderColor) = when (severity) {
+        SeverityLevel.CRITICAL -> Quadruple("CRITICAL$scoreSuffix", PureWhite, PureBlack, PureWhite)
+        SeverityLevel.HIGH -> Quadruple("HIGH$scoreSuffix", SurfaceElevated, PureWhite, BorderStrong)
+        SeverityLevel.MEDIUM -> Quadruple("MEDIUM$scoreSuffix", SurfaceCard, OffWhite, BorderSubtle)
+        SeverityLevel.LOW -> Quadruple("LOW$scoreSuffix", SurfaceDark, NeutralGray, BorderSubtle)
+        SeverityLevel.UNKNOWN -> Quadruple("N/A", SurfaceDark, MutedGray, BorderSubtle)
     }
 
-    val scoreText = cvssScore?.let { String.format("%.1f", it) }
-    val label = if (scoreText != null) "${severity.label} $scoreText" else severity.label
+    MonochromePillBadge(
+        label = label,
+        containerColor = containerColor,
+        contentColor = contentColor,
+        borderColor = borderColor,
+        modifier = modifier
+    )
+}
 
+@Composable
+private fun MonochromePillBadge(
+    label: String,
+    containerColor: androidx.compose.ui.graphics.Color,
+    contentColor: androidx.compose.ui.graphics.Color,
+    borderColor: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(containerColor)
+            .border(1.dp, borderColor, RoundedCornerShape(6.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(5.dp)
+                .clip(CircleShape)
+                .background(contentColor)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = contentColor,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+fun KernelScanCard(
+    deviceLabel: String,
+    kernelRelease: String,
+    architecture: String,
+    securityPatchLevel: String,
+    overallStatus: PatchStatus,
+    modifier: Modifier = Modifier
+) {
     Surface(
-        modifier = modifier,
-        color = bg,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, border)
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = SurfaceCard,
+        border = BorderStroke(1.dp, BorderSubtle)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "HOST TELEMETRY",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MutedGray
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = deviceLabel,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = PureWhite,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                PatchStatusBadge(status = overallStatus)
+            }
+
+            HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TelemetryCell(
+                    label = "KERNEL",
+                    value = kernelRelease,
+                    modifier = Modifier.weight(1.4f)
+                )
+                TelemetryCell(
+                    label = "ARCH",
+                    value = architecture,
+                    modifier = Modifier.weight(0.7f)
+                )
+                TelemetryCell(
+                    label = "SPL",
+                    value = securityPatchLevel,
+                    modifier = Modifier.weight(0.9f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TelemetryCell(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(SurfaceDark)
+            .border(1.dp, BorderSubtle, RoundedCornerShape(8.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp)
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = fg,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            maxLines = 1
+            color = MutedGray
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelMedium,
+            color = OffWhite,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -417,25 +342,24 @@ fun SeverityBadge(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VulnerabilityResultCard(
-    item: VulnerabilitySummary,
+    vulnerability: VulnerabilitySummary,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick = onClick)
-            .testTag("vuln_card_${item.id}"),
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
         color = SurfaceCard,
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, BorderSubtle)
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (vulnerability.isActivelyExploited) BorderStrong else BorderSubtle
+        )
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
@@ -444,63 +368,26 @@ fun VulnerabilityResultCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = item.id,
+                    text = vulnerability.id,
                     style = MaterialTheme.typography.labelLarge,
                     color = PureWhite
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (item.isActivelyExploited) {
-                        Surface(
-                            color = SurfaceElevated,
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, BorderStrong)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Bolt,
-                                    contentDescription = null,
-                                    tint = PureWhite,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                                Text(
-                                    text = "EXPLOITED",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = PureWhite
-                                )
-                            }
-                        }
-                    }
-                    SeverityBadge(severity = item.severity, cvssScore = item.cvssScore)
-                }
-            }
-
-            if (!item.codename.isNullOrBlank()) {
-                Text(
-                    text = "CODENAME · ${item.codename}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = NeutralGray,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                SeverityBadge(
+                    severity = vulnerability.severity,
+                    cvssScore = vulnerability.cvssScore
                 )
             }
 
             Text(
-                text = item.title,
-                style = MaterialTheme.typography.titleMedium,
-                color = PureWhite,
+                text = vulnerability.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = OffWhite,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
 
             Text(
-                text = item.description,
+                text = vulnerability.description,
                 style = MaterialTheme.typography.bodySmall,
                 color = NeutralGray,
                 maxLines = 2,
@@ -511,50 +398,14 @@ fun VulnerabilityResultCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                PatchStatusBadge(status = item.patchStatus, compact = true)
-
-                if (item.canGrantRoot) {
-                    RootAccessBadge(
-                        risk = item.rootAccessRisk,
-                        modifier = Modifier.testTag("vuln_root_badge_${item.id}")
-                    )
-                }
-
-                if (!item.fixedVersionHint.isNullOrBlank()) {
-                    Surface(
-                        color = SurfaceElevated,
-                        shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, BorderSubtle)
-                    ) {
-                        Text(
-                            text = "Fix: ${item.fixedVersionHint}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = OffWhite,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = item.vendorProduct,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = NeutralGray,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                if (!item.dateAddedOrPublished.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = item.dateAddedOrPublished,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = NeutralGray
+                PatchStatusBadge(status = vulnerability.patchStatus)
+                RootAccessBadge(risk = vulnerability.rootAccessRisk)
+                if (vulnerability.isActivelyExploited) {
+                    MonochromePillBadge(
+                        label = "KEV // EXPLOITED",
+                        containerColor = PureWhite,
+                        contentColor = PureBlack,
+                        borderColor = PureWhite
                     )
                 }
             }
@@ -562,36 +413,9 @@ fun VulnerabilityResultCard(
     }
 }
 
-@Composable
-fun CyberLoadingBox(
-    message: String,
-    title: String = "CHECKING",
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = SurfaceCard,
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, BorderSubtle)
-    ) {
-        Row(
-            modifier = Modifier.padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            AnimatedRadarGlyph(modifier = Modifier.size(34.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = PureWhite
-                )
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NeutralGray
-                )
-            }
-        }
-    }
-}
+private data class Quadruple<A, B, C, D>(
+    val first: A,
+    val second: B,
+    val third: C,
+    val fourth: D
+)
