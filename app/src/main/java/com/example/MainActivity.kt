@@ -1,5 +1,6 @@
 package com.example
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -10,22 +11,22 @@ import com.example.ui.navigation.LiminalityApp
 import com.example.ui.theme.LiminalityCyberTheme
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var appContainer: AppContainer
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         super.onCreate(savedInstanceState)
 
-        // Configure Firebase App Check with launch intent before any UI or ViewModels
         configureAppCheck(this, intent)
-
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-        )
-
-        val container = AppContainer(applicationContext)
+        appContainer = AppContainer(applicationContext)
 
         setContent {
             LiminalityCyberTheme {
-                LiminalityApp(container = container)
+                LiminalityApp(container = appContainer)
             }
         }
     }

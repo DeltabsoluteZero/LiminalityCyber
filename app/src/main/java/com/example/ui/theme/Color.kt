@@ -2,7 +2,6 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Pure Monochrome Black & White Material 3 Palette
 val PureBlack = Color(0xFF000000)
 val SurfaceDark = Color(0xFF0E0E10)
 val SurfaceCard = Color(0xFF161618)
