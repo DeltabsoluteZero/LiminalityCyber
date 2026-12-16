@@ -45,7 +45,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import com.example.BuildConfig
 import com.example.R
+import com.google.firebase.FirebaseApp
 import com.example.ui.components.CyberLoadingBox
 import com.example.ui.components.RootAccessBadge
 import com.example.ui.components.SeverityBadge
@@ -342,6 +348,16 @@ fun DossierScreen(
                         }
                     } else if (!d.aiError.isNullOrBlank()) {
                         item {
+                            val debugToken = if (BuildConfig.DEBUG) {
+                                runCatching {
+                                    val key = FirebaseApp.getInstance().persistenceKey
+                                    context.getSharedPreferences(
+                                        "com.google.firebase.appcheck.debug.store.$key",
+                                        Context.MODE_PRIVATE
+                                    ).getString("com.google.firebase.appcheck.debug.DEBUG_SECRET", null)
+                                }.getOrNull()
+                            } else null
+
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 color = SurfaceCard,
@@ -357,11 +373,32 @@ fun DossierScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = NeutralGray
                                     )
-                                    OutlinedButton(
-                                        onClick = { viewModel.retryAiSynthesis() },
-                                        modifier = Modifier.heightIn(min = 48.dp)
-                                    ) {
-                                        Text("Retry AI Brief", color = PureWhite)
+                                    if (!debugToken.isNullOrBlank()) {
+                                        Text(
+                                            text = "Debug Token: $debugToken",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = PureWhite
+                                        )
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedButton(
+                                            onClick = { viewModel.retryAiSynthesis() },
+                                            modifier = Modifier.heightIn(min = 48.dp)
+                                        ) {
+                                            Text("Retry AI Brief", color = PureWhite)
+                                        }
+                                        if (!debugToken.isNullOrBlank()) {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                                    cm.setPrimaryClip(ClipData.newPlainText("AppCheck Debug Token", debugToken))
+                                                    Toast.makeText(context, "Debug token copied", Toast.LENGTH_SHORT).show()
+                                                },
+                                                modifier = Modifier.heightIn(min = 48.dp)
+                                            ) {
+                                                Text("Copy Token", color = PureWhite)
+                                            }
+                                        }
                                     }
                                 }
                             }
