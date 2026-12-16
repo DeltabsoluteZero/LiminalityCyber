@@ -1,24 +1,29 @@
 package com.example.ui.theme
 
+import android.app.Activity
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 
 private val MonochromeDarkColorScheme = darkColorScheme(
     primary = PureWhite,
     onPrimary = PureBlack,
-    primaryContainer = DimSurface,
+    primaryContainer = SurfaceElevated,
     onPrimaryContainer = PureWhite,
     secondary = OffWhite,
     onSecondary = PureBlack,
-    secondaryContainer = SurfaceElevated,
-    onSecondaryContainer = OffWhite,
+    secondaryContainer = SurfaceCard,
+    onSecondaryContainer = PureWhite,
     tertiary = NeutralGray,
     onTertiary = PureBlack,
-    tertiaryContainer = SurfaceCard,
+    tertiaryContainer = DimSurface,
     onTertiaryContainer = OffWhite,
     background = PureBlack,
     onBackground = PureWhite,
@@ -31,12 +36,38 @@ private val MonochromeDarkColorScheme = darkColorScheme(
     surfaceContainer = SurfaceCard,
     surfaceContainerHigh = SurfaceElevated,
     surfaceContainerHighest = DimSurface,
-    outline = BorderSubtle,
+    outline = BorderStrong,
     outlineVariant = BorderSubtle,
+    inverseSurface = PureWhite,
+    inverseOnSurface = PureBlack,
+    inversePrimary = MutedGray,
     error = PureWhite,
     onError = PureBlack,
-    errorContainer = DimSurface,
-    onErrorContainer = PureWhite
+    errorContainer = SurfaceElevated,
+    onErrorContainer = OffWhite
+)
+
+private val MonochromeLightColorScheme = lightColorScheme(
+    primary = PureBlack,
+    onPrimary = PureWhite,
+    primaryContainer = OffWhite,
+    onPrimaryContainer = PureBlack,
+    secondary = SurfaceElevated,
+    onSecondary = PureWhite,
+    secondaryContainer = OffWhite,
+    onSecondaryContainer = PureBlack,
+    tertiary = MutedGray,
+    onTertiary = PureWhite,
+    background = PureWhite,
+    onBackground = PureBlack,
+    surface = OffWhite,
+    onSurface = PureBlack,
+    surfaceVariant = OffWhite,
+    onSurfaceVariant = MutedGray,
+    outline = BorderStrong,
+    outlineVariant = BorderSubtle,
+    error = PureBlack,
+    onError = PureWhite
 )
 
 val LiminalityShapes = Shapes(
@@ -49,10 +80,24 @@ val LiminalityShapes = Shapes(
 
 @Composable
 fun LiminalityCyberTheme(
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
+    val colorScheme = if (darkTheme) MonochromeDarkColorScheme else MonochromeLightColorScheme
+    val view = LocalView.current
+
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+                WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+            }
+        }
+    }
+
     MaterialTheme(
-        colorScheme = MonochromeDarkColorScheme,
+        colorScheme = colorScheme,
         typography = LiminalityTypography,
         shapes = LiminalityShapes,
         content = content

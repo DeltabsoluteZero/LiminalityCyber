@@ -1,93 +1,89 @@
 package com.example.ui.theme
 
-import android.app.Activity
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.example.R
 
-private val DarkColorScheme = darkColorScheme(
-    primary = PureWhite,
-    onPrimary = PureBlack,
-    primaryContainer = SurfaceElevated,
-    onPrimaryContainer = PureWhite,
-    secondary = OffWhite,
-    onSecondary = PureBlack,
-    secondaryContainer = SurfaceCard,
-    onSecondaryContainer = PureWhite,
-    tertiary = NeutralGray,
-    onTertiary = PureBlack,
-    tertiaryContainer = DimSurface,
-    onTertiaryContainer = OffWhite,
-    background = PureBlack,
-    onBackground = PureWhite,
-    surface = SurfaceDark,
-    onSurface = PureWhite,
-    surfaceVariant = SurfaceCard,
-    onSurfaceVariant = NeutralGray,
-    surfaceContainerLowest = PureBlack,
-    surfaceContainerLow = SurfaceDark,
-    surfaceContainer = SurfaceCard,
-    surfaceContainerHigh = SurfaceElevated,
-    surfaceContainerHighest = DimSurface,
-    outline = BorderStrong,
-    outlineVariant = BorderSubtle,
-    inverseSurface = PureWhite,
-    inverseOnSurface = PureBlack,
-    inversePrimary = MutedGray,
-    error = PureWhite,
-    onError = PureBlack,
-    errorContainer = SurfaceElevated,
-    onErrorContainer = OffWhite
+val DisplayFontFamily = FontFamily(
+    Font(R.font.space_grotesk, FontWeight.Medium),
+    Font(R.font.space_grotesk, FontWeight.SemiBold),
+    Font(R.font.space_grotesk, FontWeight.Bold)
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = PureBlack,
-    onPrimary = PureWhite,
-    primaryContainer = OffWhite,
-    onPrimaryContainer = PureBlack,
-    secondary = SurfaceElevated,
-    onSecondary = PureWhite,
-    secondaryContainer = OffWhite,
-    onSecondaryContainer = PureBlack,
-    tertiary = MutedGray,
-    onTertiary = PureWhite,
-    background = PureWhite,
-    onBackground = PureBlack,
-    surface = OffWhite,
-    onSurface = PureBlack,
-    surfaceVariant = OffWhite,
-    onSurfaceVariant = MutedGray,
-    outline = BorderStrong,
-    outlineVariant = BorderSubtle,
-    error = PureBlack,
-    onError = PureWhite
+val BodyFontFamily = FontFamily(
+    Font(R.font.inter, FontWeight.Normal),
+    Font(R.font.inter, FontWeight.Medium),
+    Font(R.font.inter, FontWeight.SemiBold)
 )
 
-@Composable
-fun LiminalityCyberTheme(
-    darkTheme: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-    val view = LocalView.current
+val MonoFontFamily = FontFamily(
+    Font(R.font.jetbrains_mono, FontWeight.Normal),
+    Font(R.font.jetbrains_mono, FontWeight.Medium),
+    Font(R.font.jetbrains_mono, FontWeight.Bold)
+)
 
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as? Activity)?.window
-            if (window != null) {
-                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
-                WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
-            }
-        }
-    }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = LiminalityTypography,
-        content = content
+val LiminalityTypography = Typography(
+    headlineSmall = TextStyle(
+        fontFamily = DisplayFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.3).sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = DisplayFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = 0.5.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = DisplayFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 22.sp
+    ),
+    titleSmall = TextStyle(
+        fontFamily = BodyFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = BodyFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp
+    ),
+    bodySmall = TextStyle(
+        fontFamily = BodyFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 18.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = MonoFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.4.sp
+    ),
+    labelMedium = TextStyle(
+        fontFamily = MonoFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.3.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = MonoFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 10.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.8.sp
     )
-}
+)

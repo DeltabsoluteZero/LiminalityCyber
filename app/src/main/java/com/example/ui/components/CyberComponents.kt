@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +45,7 @@ import com.example.domain.model.PatchStatus
 import com.example.domain.model.RootAccessRisk
 import com.example.domain.model.SeverityLevel
 import com.example.domain.model.VulnerabilitySummary
+import com.example.domain.system.KernelScanReport
 import com.example.ui.theme.BorderStrong
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.DimSurface
@@ -55,8 +57,17 @@ import com.example.ui.theme.PureWhite
 import com.example.ui.theme.SurfaceCard
 import com.example.ui.theme.SurfaceDark
 import com.example.ui.theme.SurfaceElevated
+import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
+
+fun PatchStatusColors(status: PatchStatus): Triple<Color, Color, Color> = when (status) {
+    PatchStatus.PATCHED -> Triple(PureWhite, SurfaceElevated, BorderStrong)
+    PatchStatus.PARTIAL_OR_WORKAROUND -> Triple(OffWhite, SurfaceCard, BorderStrong)
+    PatchStatus.UNPATCHED_ZERO_DAY -> Triple(PureBlack, PureWhite, PureWhite)
+    PatchStatus.END_OF_LIFE -> Triple(PureWhite, DimSurface, BorderStrong)
+    PatchStatus.UNKNOWN -> Triple(NeutralGray, SurfaceDark, BorderSubtle)
+}
 
 @Composable
 fun AnimatedRadarGlyph(
@@ -144,8 +155,46 @@ fun CommandBrandHeader(
 }
 
 @Composable
+fun CyberLoadingBox(
+    title: String = "SCANNING",
+    message: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = SurfaceCard,
+        border = BorderStroke(1.dp, BorderSubtle)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            AnimatedRadarGlyph(size = 36.dp, active = true)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = title.uppercase(Locale.US),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = PureWhite
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = NeutralGray
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun PatchStatusBadge(
     status: PatchStatus,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val (label, containerColor, contentColor, borderColor) = when (status) {
@@ -161,6 +210,7 @@ fun PatchStatusBadge(
         containerColor = containerColor,
         contentColor = contentColor,
         borderColor = borderColor,
+        compact = compact,
         modifier = modifier
     )
 }
@@ -191,7 +241,7 @@ fun SeverityBadge(
     cvssScore: Double? = null,
     modifier: Modifier = Modifier
 ) {
-    val scoreSuffix = cvssScore?.let { " ${String.format("%.1f", it)}" }.orEmpty()
+    val scoreSuffix = cvssScore?.let { " ${String.format(Locale.US, "%.1f", it)}" }.orEmpty()
     val (label, containerColor, contentColor, borderColor) = when (severity) {
         SeverityLevel.CRITICAL -> Quadruple("CRITICAL$scoreSuffix", PureWhite, PureBlack, PureWhite)
         SeverityLevel.HIGH -> Quadruple("HIGH$scoreSuffix", SurfaceElevated, PureWhite, BorderStrong)
@@ -212,9 +262,10 @@ fun SeverityBadge(
 @Composable
 private fun MonochromePillBadge(
     label: String,
-    containerColor: androidx.compose.ui.graphics.Color,
-    contentColor: androidx.compose.ui.graphics.Color,
-    borderColor: androidx.compose.ui.graphics.Color,
+    containerColor: Color,
+    contentColor: Color,
+    borderColor: Color,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -222,7 +273,10 @@ private fun MonochromePillBadge(
             .clip(RoundedCornerShape(6.dp))
             .background(containerColor)
             .border(1.dp, borderColor, RoundedCornerShape(6.dp))
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(
+                horizontal = if (compact) 6.dp else 8.dp,
+                vertical = if (compact) 3.dp else 4.dp
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
@@ -243,11 +297,7 @@ private fun MonochromePillBadge(
 
 @Composable
 fun KernelScanCard(
-    deviceLabel: String,
-    kernelRelease: String,
-    architecture: String,
-    securityPatchLevel: String,
-    overallStatus: PatchStatus,
+    report: KernelScanReport,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -273,7 +323,7 @@ fun KernelScanCard(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = deviceLabel,
+                        text = report.deviceSummary,
                         style = MaterialTheme.typography.titleMedium,
                         color = PureWhite,
                         maxLines = 1,
@@ -281,7 +331,11 @@ fun KernelScanCard(
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                PatchStatusBadge(status = overallStatus)
+                Text(
+                    text = report.androidVersion,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = NeutralGray
+                )
             }
 
             HorizontalDivider(color = BorderSubtle, thickness = 1.dp)
@@ -292,17 +346,17 @@ fun KernelScanCard(
             ) {
                 TelemetryCell(
                     label = "KERNEL",
-                    value = kernelRelease,
+                    value = report.kernelRelease,
                     modifier = Modifier.weight(1.4f)
                 )
                 TelemetryCell(
                     label = "ARCH",
-                    value = architecture,
+                    value = report.architecture,
                     modifier = Modifier.weight(0.7f)
                 )
                 TelemetryCell(
                     label = "SPL",
-                    value = securityPatchLevel,
+                    value = report.securityPatchLevel,
                     modifier = Modifier.weight(0.9f)
                 )
             }
@@ -342,7 +396,7 @@ private fun TelemetryCell(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VulnerabilityResultCard(
-    vulnerability: VulnerabilitySummary,
+    item: VulnerabilitySummary,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -355,7 +409,7 @@ fun VulnerabilityResultCard(
         color = SurfaceCard,
         border = BorderStroke(
             width = 1.dp,
-            color = if (vulnerability.isActivelyExploited) BorderStrong else BorderSubtle
+            color = if (item.isActivelyExploited) BorderStrong else BorderSubtle
         )
     ) {
         Column(
@@ -368,18 +422,18 @@ fun VulnerabilityResultCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = vulnerability.id,
+                    text = item.id,
                     style = MaterialTheme.typography.labelLarge,
                     color = PureWhite
                 )
                 SeverityBadge(
-                    severity = vulnerability.severity,
-                    cvssScore = vulnerability.cvssScore
+                    severity = item.severity,
+                    cvssScore = item.cvssScore
                 )
             }
 
             Text(
-                text = vulnerability.title,
+                text = item.title,
                 style = MaterialTheme.typography.titleSmall,
                 color = OffWhite,
                 maxLines = 2,
@@ -387,7 +441,7 @@ fun VulnerabilityResultCard(
             )
 
             Text(
-                text = vulnerability.description,
+                text = item.description,
                 style = MaterialTheme.typography.bodySmall,
                 color = NeutralGray,
                 maxLines = 2,
@@ -398,9 +452,9 @@ fun VulnerabilityResultCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                PatchStatusBadge(status = vulnerability.patchStatus)
-                RootAccessBadge(risk = vulnerability.rootAccessRisk)
-                if (vulnerability.isActivelyExploited) {
+                PatchStatusBadge(status = item.patchStatus)
+                RootAccessBadge(risk = item.rootAccessRisk)
+                if (item.isActivelyExploited) {
                     MonochromePillBadge(
                         label = "KEV // EXPLOITED",
                         containerColor = PureWhite,

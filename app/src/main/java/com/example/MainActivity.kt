@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
         appContainer = AppContainer(applicationContext)
 
         setContent {
-            LiminalityCyberTheme {
+            LiminalityCyberTheme(darkTheme = true) {
                 LiminalityApp(container = appContainer)
             }
         }
